@@ -2,6 +2,8 @@
 
 **AI-powered tool builder** — describe what you need in natural language, and N.E.O. generates, compiles, and runs it in real time.
 
+Think of it as Claude Artifacts or ChatGPT Canvas — but for native .NET desktop apps with a real GUI (WPF or Avalonia), running locally on your machine.
+
 ## What is N.E.O.?
 
 N.E.O. is a .NET desktop application that lets you create small, ready-to-use utility programs and tools through natural language prompts. Need a quick file renamer, a JSON viewer, a color picker, or a custom calculator? Just describe it — N.E.O. uses AI (Claude, ChatGPT, Gemini, or local models) to generate C# code, compiles it at runtime using Roslyn, and displays the result in a child process — all in seconds. The apps you create are immediately usable and can be exported as standalone executables.
