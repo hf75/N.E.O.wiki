@@ -45,3 +45,7 @@ Each iteration builds on the previous one. Ask for changes, and the AI sends a p
 | Google Gemini | API key | `GEMINI_API_KEY` |
 | Ollama | Local server | — |
 | LM Studio | Local server | — |
+
+## A Note on This Project
+
+N.E.O. is a hobby project, born out of curiosity about what happens when you combine LLMs with runtime compilation. It is not a polished commercial product — expect rough edges, experimental features, and the occasional surprise. That said, it works, it's fun to play with, and contributions are welcome.
