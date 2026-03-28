@@ -1,17 +1,18 @@
 # N.E.O. — Native Executable Orchestrator
 
-**AI-powered tool builder** — describe what you need in natural language, and N.E.O. generates, compiles, and runs it in real time.
+**AI-powered desktop application builder** — describe what you want in natural language, and N.E.O. generates, compiles, and runs it in real time.
 
-Think of it as Claude Artifacts or ChatGPT Canvas — but for native .NET desktop apps with a real GUI (WPF or Avalonia), running locally on your machine.
+N.E.O. runs on **Windows, Linux, and macOS** via its Avalonia-based host, or on Windows with its original WPF-based host.
 
 ## What is N.E.O.?
 
-N.E.O. is a .NET desktop application that lets you create small, ready-to-use utility programs and tools through natural language prompts. Need a quick file renamer, a JSON viewer, a color picker, or a custom calculator? Just describe it — N.E.O. uses AI (Claude, ChatGPT, Gemini, or local models) to generate C# code, compiles it at runtime using Roslyn, and displays the result in a child process — all in seconds. The apps you create are immediately usable and can be exported as standalone executables.
+N.E.O. is a .NET desktop application that lets you create desktop apps through natural language prompts. It uses AI (Claude, ChatGPT, Gemini, or local models) to generate C# code, compiles it at runtime using Roslyn, and displays the result in a child process.
 
 ## Quick Links
 
 - [[Getting Started]] — Install, configure, run
 - [[Features Overview]] — All features at a glance
+- [[MCP Server]] — Use N.E.O. with Claude Cowork / Claude Code
 - [[Designer Mode]] — Click-to-edit visual editing
 - [[Export and Import]] — Save and share your creations
 - [[Settings and Configuration]] — AI providers, frameworks, options
@@ -22,13 +23,22 @@ N.E.O. is a .NET desktop application that lets you create small, ready-to-use ut
 
 ```
 You type a prompt
-    → AI generates C# code
-        → Roslyn compiles it to a DLL
-            → DLL is streamed to a child process
-                → Your app appears in real time
+    -> AI generates C# code
+        -> Roslyn compiles it to a DLL
+            -> DLL is streamed to a child process via named pipes
+                -> Your app appears in real time
 ```
 
 Each iteration builds on the previous one. Ask for changes, and the AI sends a patch — no full rewrite needed.
+
+## Two Host Applications
+
+| Host | Project | Platform | Solution |
+|------|---------|----------|----------|
+| **WPF host** | `Neo.App` | Windows | `neo.sln` |
+| **Avalonia host** | `Neo.App.Avalonia` | Windows, Linux, macOS | `neo-avalonia.sln` |
+
+Both hosts share the same core engine (`Neo.App.Core`), AI agents, compilation pipeline, and IPC layer. Choose the one that matches your platform.
 
 ## Supported UI Frameworks
 
@@ -47,7 +57,3 @@ Each iteration builds on the previous one. Ask for changes, and the AI sends a p
 | Google Gemini | API key | `GEMINI_API_KEY` |
 | Ollama | Local server | — |
 | LM Studio | Local server | — |
-
-## A Note on This Project
-
-N.E.O. is a hobby project, born out of curiosity about what happens when you combine LLMs with runtime compilation. It is not a polished commercial product — expect rough edges, experimental features, and the occasional surprise. That said, it works, it's fun to play with, and contributions are welcome.
