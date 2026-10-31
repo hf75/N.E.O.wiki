@@ -32,7 +32,7 @@ Claude Cowork/Code                  Neo.McpServer
 
 ## Prerequisites
 
-- .NET 9 runtime (not the SDK — the runtime is sufficient)
+- .NET 10 runtime or newer (not the SDK — the runtime is sufficient; with only a newer major installed the server rolls forward to it)
 - The N.E.O. repository cloned and built
 
 ## Setup
@@ -48,7 +48,7 @@ dotnet build Neo.PluginWindowWPF.MCP -c Release      # optional, Windows-only, f
 
 Both `Debug` and `Release` builds work. Use `Release` for better performance.
 
-> **Note:** The `.MCP` variants include all MCP-specific IPC handlers plus the Smart Edit feature (Ctrl+K). The normal `Neo.PluginWindowAvalonia` / `Neo.PluginWindowWPF` are slim variants for the standalone host apps without MCP features.
+> **Note:** All four plugin windows share one code base per UI framework (`Neo.PluginWindowAvalonia.Core` / `Neo.PluginWindowWPF.Core`). The `.MCP` executables are the heads the MCP server launches: they add the Smart Edit feature (Ctrl+K) and switch on the MCP host features (Live-MCP manifest, `Ai.Trigger`). `Neo.PluginWindowAvalonia` / `Neo.PluginWindowWPF` are the heads for the desktop host apps and deliberately carry no Roslyn or AI-agent dependencies.
 
 ### 2. Configure Claude
 
@@ -60,7 +60,7 @@ Add the MCP server to your Claude settings.
   "mcpServers": {
     "neo-preview": {
       "command": "dotnet",
-      "args": ["/full/path/to/Neo.McpServer/bin/Release/net9.0/Neo.McpServer.dll"],
+      "args": ["/full/path/to/Neo.McpServer/bin/Release/net10.0/Neo.McpServer.dll"],
       "env": {
         "ANTHROPIC_API_KEY": "sk-ant-your-key-here"
       }
@@ -93,7 +93,7 @@ In Claude Code, you can verify with:
 claude mcp list
 ```
 
-The `neo-preview` server should appear with 25 tools.
+The `neo-preview` server should appear with 30 tools (the 25 preview tools below plus the five Live-MCP tools — see [[Live-MCP]]). Every running app adds one more tool per `[McpCallable]` method.
 
 ## Available Tools (25)
 
@@ -114,7 +114,7 @@ Compiles C# UserControl code and shows it in a live preview window. Supports bot
 
 ### `update_preview`
 
-Hot-reloads modified code in the existing preview window. Same parameters as `compile_and_preview`. The preview window stays open — the user sees changes in place. App state (timers, scroll positions) is reset with the new code.
+Updates the running app in the existing preview window. Same parameters as `compile_and_preview`. The new code is patched into the **running** app ([[Hot Reload]]): the instance, its data and the UI state (typed text, selection, scroll position) survive, and the result ends with `Hot reload (generation n): …`. When a change cannot be patched, the result says `Hot reload not possible — <reason>` and the app is reloaded fresh, as before. (`compile_and_preview` always starts the app fresh.)
 
 ### `capture_screenshot`
 
@@ -158,11 +158,11 @@ Exports the generated app as a **standalone executable** that runs without N.E.O
 **Example prompt in Claude Cowork:**
 > "Export this app as MyCalculator to C:/tmp for Windows."
 
-The exported directory (~27 MB) contains the executable, all Avalonia DLLs, NuGet dependencies, and native libraries (SkiaSharp, HarfBuzz). Copy the folder to any machine with the .NET 9 runtime and it runs.
+The exported directory (~27 MB) contains the executable, all Avalonia DLLs, NuGet dependencies, and native libraries (SkiaSharp, HarfBuzz). Copy the folder to any machine with the .NET 10 runtime (or a newer major — the exported app rolls forward) and it runs.
 
 ### `patch_preview`
 
-Applies a unified diff patch to the last compiled source code and hot-reloads. Much more efficient than `update_preview` — Claude sends only the changed lines instead of the full code. Uses fuzzy context matching. NuGet packages carry over automatically from the previous compilation.
+Applies a unified diff patch to the last compiled source code and updates the running app like `update_preview` (patched in place, state preserved, when possible). Much more efficient than `update_preview` — Claude sends only the changed lines instead of the full code. Uses fuzzy context matching. NuGet packages carry over automatically from the previous compilation.
 
 **Parameters:**
 - `patch` (string, required) — Unified diff text with `@@ hunk` headers targeting `./currentcode.cs`.
@@ -283,7 +283,9 @@ A prompt template that teaches Claude the coding conventions for N.E.O. Avalonia
 
 - Class must be named `DynamicUserControl`
 - No XAML — everything in C# code-behind
-- Avalonia 11.3.12 with Fluent theme
+- The Avalonia version the preview really ships (Avalonia 12, Fluent theme) — host-provided, so only additional packages are listed
+- The API changes between Avalonia 11 and 12 that models keep getting wrong (`IsCheckedChanged`, `PlaceholderText`, `StorageProvider`, …)
+- The built-in web browser control `NativeWebView` (no NuGet package needed)
 - Thread-safe UI access via `Avalonia.Threading.Dispatcher.UIThread`
 - Fully qualified dispatcher types to avoid naming conflicts
 
@@ -293,7 +295,7 @@ A prompt template for WPF UserControls (Windows-only):
 
 - Class must be named `DynamicUserControl`
 - No XAML — everything in C# code-behind
-- WPF on .NET 9 (no extra NuGet packages needed)
+- WPF on .NET 10 (no extra NuGet packages needed)
 - Uses `System.Windows.*` namespaces
 - Includes WPF-specific guidance (no `Spacing` on StackPanel, `Visibility.Collapsed`, `FontWeights.Bold`, etc.)
 
@@ -344,7 +346,7 @@ The PluginWindow has global exception handlers (`Dispatcher_UnhandledException`,
 
 ### Export
 
-The `export_app` tool compiles the user's source code together with an Avalonia app wrapper (window, FluentTheme, exception handler, assembly preloader) into a standalone executable using `CSharpCompileAgent` with embedded AppHost templates. All Avalonia DLLs, NuGet dependencies, and platform-specific native libraries (SkiaSharp, HarfBuzz) are copied to the export directory. The result is a ~27 MB folder that runs on any machine with the .NET 9 runtime.
+The `export_app` tool compiles the user's source code together with an Avalonia app wrapper (window, FluentTheme, exception handler, assembly preloader) into a standalone executable using `CSharpCompileAgent` with embedded AppHost templates. All Avalonia DLLs, NuGet dependencies, and platform-specific native libraries (SkiaSharp, HarfBuzz) are copied to the export directory. The result is a ~27 MB folder that runs on any machine with the .NET 10 runtime.
 
 Cross-compilation is supported: you can build a Linux or macOS app on Windows.
 
@@ -382,11 +384,15 @@ Neo.McpServer/
     PreviewSessionManager.cs        — PluginWindow lifecycle + Named Pipe IPC (framework-aware)
     SkillsRegistry.cs               — App skills registry (skills.json read/write)
   Tools/
-    PreviewTools.cs                 — MCP tool definitions (25 tools, framework parameter)
+    PreviewTools*.cs                — the 25 preview tools (partial class: lifecycle, Inspection, LiveEditing,
+                                      WebBridge, SessionsAndExport, Windows)
+    LiveMcpTools.cs / LiveMcpInputTools.cs — the 5 Live-MCP tools
     AvaloniaPrompt.cs               — MCP prompts (create_avalonia_app + create_wpf_app)
 
-Neo.PluginWindowAvalonia.MCP/       — Avalonia preview child process (cross-platform)
-Neo.PluginWindowWPF.MCP/            — WPF preview child process (Windows-only)
+Neo.PluginWindowAvalonia.MCP/       — Avalonia preview child process (cross-platform); thin head, adds Smart Edit
+Neo.PluginWindowAvalonia.Core/      — the window itself: IPC handlers, plugin loading, Live-MCP, WebBridge
+Neo.PluginWindowWPF.MCP/            — WPF preview child process (Windows-only); thin head, adds Smart Edit
+Neo.PluginWindowWPF.Core/           — the WPF window itself: IPC handlers, plugin loading, WebBridge
 ```
 
 ## Multi-Window Mode
@@ -444,7 +450,7 @@ Windows persist across prompts within the same Cowork session. Claude can target
 - The MCP server auto-discovers plugin windows relative to its own location. If using a non-standard layout, set `NEO_PLUGIN_PATH` / `NEO_PLUGIN_PATH_WPF`
 
 **Compilation fails with "No .NET reference assemblies found":**
-- The .NET 9 runtime must be installed and `dotnet` must be on your PATH
+- The .NET 10 runtime must be installed and `dotnet` must be on your PATH
 - Run `dotnet --list-runtimes` to verify
 
 **Compilation fails with Avalonia type errors:**
@@ -497,7 +503,7 @@ User types in ChatOverlay
 ### Requirements
 
 - `ANTHROPIC_API_KEY` environment variable (set in MCP server config `env` section)
-- .NET 9 runtime (for Roslyn compilation)
+- .NET 10 runtime (for Roslyn compilation)
 
 ### Interaction with MCP Server
 

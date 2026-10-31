@@ -6,7 +6,7 @@ for the Claude-driven MCP workflow, see [[MCP Server]].
 
 ## Prerequisites
 
-- [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) or later
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) or later (.NET 10 is the minimum; N.E.O. and the apps it exports roll forward to a newer major if .NET 10 is not installed)
 - One AI provider configured, or a local model server (Ollama / LM Studio)
 
 **Platform requirements**
@@ -113,7 +113,7 @@ The AI sends a unified-diff patch, not a full rewrite — your existing code is 
 ## Where next
 
 - [[Features Overview]] — Every feature the desktop host exposes
-- [[Designer Mode]] — Click a UI element to edit its properties
+- [[Hot Reload]] — Refine a running app without losing what you did in it
 - [[Export and Import]] — Save your generation as a standalone `.exe`
 - [[Keyboard Shortcuts]] — Speed up your workflow
 - Want the same flow without installing Neo? → [[Web App]]

@@ -28,7 +28,10 @@ N.E.O. comes in three flavours that share the same core: a **desktop host** (WPF
 ### Building with Neo
 
 - [[Features Overview]] — All features at a glance
-- [[Designer Mode]] — Click-to-edit UI
+- [[Hot Reload]] — Refine a running app without losing its state; heal it in place when it throws
+- [[Living Apps]] — Export an app its user keeps changing with prompts (Ctrl+Shift+N inside the app)
+- [[Shared Sessions]] — Build one app together over the internet: invitation code, reply code, no server
+- [[App Network]] — Apps that use each other: every running app offers methods and values, any app can call them, the AI knows who is running
 - [[Export and Import]] — Save, share, and export as `.exe`
 - [[Live-MCP]] — Every generated app is an MCP server (Claude calls into it, reads state, subscribes)
 - [[Frozen-Mode]] — Export a Live-MCP app as a standalone MCP-server executable
