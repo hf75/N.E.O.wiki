@@ -9,6 +9,7 @@ This works in the desktop hosts (WPF and Avalonia, every way a new build reaches
 - Desktop: an info line in the chat — `Hot reload (generation 3): the running app was patched in place, its state is preserved. …` — or, when a change cannot be patched, `Hot reload not possible — <reason>. Reloading the app.` followed by the old behaviour (a fresh start).
 - MCP: the same line at the end of the `update_preview` / `patch_preview` result, so Claude knows whether the state is still there.
 - A running app that could not be prepared for hot reload is never reloaded silently: the next change says `Hot reload not possible — <why it could not be prepared>` in the same place.
+- Avalonia host: while the AI writes a change for a running app, the app stays in view and in use. N.E.O. shows what it is doing beside its Cancel button. What you do in the app meanwhile is still there after the patch, and an error you run into meanwhile is repaired as soon as the change is in. The WPF host still covers the app, because it sits inside the N.E.O. window and the Cancel button lies in that overlay.
 
 ## How it works
 
@@ -60,6 +61,7 @@ The system prompts of the desktop hosts and the MCP server teach these rules (`N
 
 - Build the complete UI in one parameterless method (`BuildUi()`, or `InitializeComponents()` in the desktop templates) that the constructor calls. It must be re-runnable: create all controls in it, never clear or reload data in it.
 - Keep everything the user did or loaded in **fields** (loaded data, the path of an opened file, lists, the selection) — fields survive, controls are rebuilt.
+- To reach a control later, keep it in a field that the UI method assigns. `FindControl` and `FindName` silently return null for controls created in code.
 - One-time set-up — timers, subscriptions to objects held in fields, background work — belongs in the constructor. Keep timers in fields. (A UI method that subscribes to such objects anyway is cleaned up after a rebuild, see above — the constructor is still the clearer place.)
 - Keep names and types of existing fields and methods stable; add instead of renaming.
 - Optional: `void OnHotReloaded()` is called after every live update.
