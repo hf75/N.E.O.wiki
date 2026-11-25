@@ -10,6 +10,7 @@ The microphone is open only while the key is held. A shortcut with the right Ctr
 
 - **Windows by name.** With every question Claude gets the open windows (title, program, how each lies). It arranges them (minimize, maximize, restore, bring to front, left or right half, all of them in a grid), highlights them while it talks about them, and looks at one (a picture of that window) only when the question needs it.
 - **Opening.** Programs as the Start menu names them ("Word", "Rechner"), known folders (Downloads, Documents…), websites and files, and files found in the Windows Search index by name and content. What the stage starts comes to the front when its window appears.
+- **Show me.** "How do I set the margins in Word?" lights up what to click, step by step, in the program itself: "1 · Layout" glows at once, "2 · Margins" as soon as the tab is open. When a step opens something new (a drop-down, a dialog), Claude sees what came and shows the next step, numbered on ("3 · Custom Margins…"), or says you are there. The stage never clicks: you do, and learn where it is. It finds things by the names the program gives them for UI Automation, in drop-downs and dialogs too, and stops when you speak again.
 - **Everything nobody foresaw.** Claude writes a small Windows PowerShell script and says what it changes:
   - *nothing* (it only reads) and *undoable* (closing a window: the program asks itself about unsaved work) run at once;
   - *lasting* (deleting, overwriting, sending, installing) runs only after the stage has asked aloud and you held the key and said yes. The stage checks the script too and asks even when Claude did not say so;
@@ -17,6 +18,11 @@ The microphone is open only while the key is held. A shortcut with the right Ctr
   A script that worked can be kept as a skill and used again by name.
 - **The web:** questions to the internet go to web search.
 - **Apps by voice.** "Build me a timer…" has [[N.E.O.|Home]] build the app in a hidden N.E.O. (only the app window is seen, Ctrl+Shift+N shows N.E.O. beside it). "Make it blue" changes it while it runs. Every app the stage builds offers its settings and its state on the [[App Network]], so Claude can then simply call it: "make Earth go twice as fast" sets a value, "how many laps has Earth done?" reads one, instantly and exactly, without looking at the screen.
+- **The crew.** Bigger jobs go to a Claude Code session of their own in the background ("let the crew build a console program that prints the primes up to a hundred, and test it"): it works in a folder of its own under `%LOCALAPPDATA%\Neo\Stage\crew`, writes and builds only there, may not delete, move, overwrite by command, send or install, and asks nobody anything. Meanwhile you go on talking to the stage ("how far is the crew?"); when it is done the stage says so ("The crew is done with the prime program. Build and test passed …"), and Claude knows what it made and where (`ergebnis.md` in the folder). Claude Opus 5.5 by default (`NEO_STAGE_CREW_MODEL`), at most 5 $ and 30 minutes a job, two at once.
+- **Watch me.** "Watch me, I'll show you how to set the margins in Word": while you do it, the stage notes every click by the name of what you clicked (a red light shows "watching · 3 steps", each step flares where it was) and never a key; of a field it notes only that you type there. "Done, call it setting the margins" keeps it. From then on "show me how to set the margins" lights up exactly your steps for anyone at this computer, one after the other, and when someone goes elsewhere instead, the stage shows the step again. The recipes are files in `%LOCALAPPDATA%\Neo\Stage\recipes`.
+- **Variants.** "Build me a grade calculator and show me three variants" has three N.E.O.s build the app at the same time, each in its own direction (plain, colourful, compact): the windows lie side by side above the stage from the moment they appear, so you watch all three come about, A on the left, B in the middle, C on the right (about 40 s for all three). "Take the middle one" keeps B, large in front, and closes the others with their N.E.O.s.
+- **Tell me when…** "Tell me when a file called Zeugnis shows up in my downloads" sets a watcher: a small script that only looks (or a value of a running N.E.O. app), asked every few seconds, until the moment comes; then the stage says so in its own voice ("The file Zeugnis-Entwurf.txt is in your downloads now"). Watchers that would change something are refused, one that keeps failing says so and stops, "what are you watching?" lists them, "stop watching the battery" ends one. They come back after the stage restarts (`%LOCALAPPDATA%\Neo\Stage\watchers.json`).
+- **Apps that speak up.** The stage is on the [[App Network]] as *N.E.O. Stage*: any N.E.O. app can say something aloud through it (`Say`) or ask the person and get the spoken answer back (`Ask`). "Build me an egg timer that tells me when it is done" gives an app that says "the eggs are done" in the stage's voice when the time is up; a quiz can ask its questions aloud and hear the answers. The stage names the app and outlines its window, waits until neither you nor another answer is speaking, and tells Claude what the app said and what you answered, with your next question.
 - **Speaking while writing:** the first sentence of an answer is spoken while the rest is still being written; when something takes a while ("N.E.O. is building…"), the stage says so instead of keeping silent.
 
 ## What you need
@@ -43,8 +49,9 @@ Build `Neo.Stage` and start `Neo.Stage.exe`. Run it from a copy of the output fo
 ## What goes where
 
 - Your voice goes to ElevenLabs while the key is held, and the answers go there to be spoken.
-- What you said, the titles of the open windows, and pictures of windows when Claude looks at one go to Anthropic through Claude Code.
+- What you said, the titles of the open windows, pictures of windows when Claude looks at one, and the names of what can be clicked in a program it shows you around go to Anthropic through Claude Code.
 - Scripts run on your computer under your account; the ones that last only after your yes.
+- What an app says through the stage goes to ElevenLabs to be spoken; your answer to an app's question goes to that app, and both to Claude with your next question.
 
 ## Checks and demos
 
@@ -53,8 +60,10 @@ None of these opens the microphone or plays a sound unless it says so:
 | Argument | What it does |
 |----------|--------------|
 | `--brain-check "sentence" [--then file] [--windows word] [--for-real] [--yes]` | Asks the brain directly; its hands only rehearse unless `--for-real`, and `--windows` lets it see only some windows |
-| `--live-check seconds [--sound pcm] [--reply pcm] [--brain]` | The whole stage as if the key were held, hearing recorded sentences |
+| `--live-check seconds [--sound pcm] [--reply pcm] [--more "pcm@s;…"] [--clicks "x,y@s;…"] [--brain]` | The whole stage as if the key were held, hearing recorded sentences (more of them later with `--more`); `--clicks` feeds "watch me" clicks while the person's own mouse stays unwatched |
+| `--crew-check` | What the crew's judge allows and refuses, tried on a few writes and commands; nothing runs |
 | `--mouth-check`, `--open-check`, `--find-check` | The voice without a loudspeaker; what "open" would do; the file search |
+| `--uia-find word --name name` | What the eyes find by that name in a window whose title holds the word, what can be clicked there, and how long a look takes |
 | `--frames folder` | Pictures of the stage's states over a drawn desktop |
 | `--demo script.json` | A demo nobody operates: lines spoken by a synthetic voice, the stage answering live, the screen recorded with ffmpeg and both voices kept with their times |
 
@@ -65,4 +74,5 @@ None of these opens the microphone or plays a sound unless it says so:
 - The brain is one Claude Code session that stays open; follow-ups know what came before.
 - Apps built before the stage restarted keep running and can still be called, but "change it" reaches only apps of the running stage.
 - N.E.O. sometimes replaces an app on a change instead of patching it in place; most state carries over, not always.
+- Show me needs a program that names its controls for UI Automation (Office, Windows' own programs, most WinForms, WPF and WinUI apps). A program that draws everything itself offers nothing to find.
 - German and English only.
